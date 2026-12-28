@@ -1,52 +1,34 @@
-# Django testing  
-## Если вы успели выполнить все домашние задания — ваш финальный проект готов.
-Перенесите тесты из ваших проектов в данный репозиторий (**django_testing**), который появился в вашем аккаунте.  
-В итоге должна получиться следующая структура репозитория:
-```
-Dev
- └── django_testing
-     ├── ya_news
-     │   ├── news
-     │   │   ├── fixtures/
-     │   │   ├── migrations/
-     │   │   ├── pytest_tests/   <- Директория с вашими тестами pytest для проекта ya_news
-     │   │   ├── __init__.py
-     │   │   ├── admin.py
-     │   │   ├── apps.py
-     │   │   ├── forms.py
-     │   │   ├── models.py
-     │   │   ├── urls.py
-     │   │   └── views.py
-     │   ├── templates/
-     │   ├── yanews/
-     │   ├── manage.py
-     │   └── pytest.ini
-     ├── ya_note
-     │   ├── notes
-     │   │   ├── migrations/
-     │   │   ├── tests/          <- Директория с вашими тестами unittest для проекта ya_note
-     │   │   ├── __init__.py
-     │   │   ├── admin.py
-     │   │   ├── apps.py
-     │   │   ├── forms.py
-     │   │   ├── models.py
-     │   │   ├── urls.py
-     │   │   └── views.py
-     │   ├── templates/
-     │   ├── yanote/
-     │   ├── manage.py
-     │   └── pytest.ini
-     ├── .gitignore
-     ├── README.md
-     ├── requirements.txt
-     └── structure_test.py
-```
+# Django Testing · YaNews и YaNote
 
-## После копирования тестов, написанных в ходе прохождения спринта, для проверки готовности проекта к сдаче необходимо выполнить 4 действия:
-1. Создать и активировать виртуальное окружение; установить зависимости из файла `requirements.txt`;
-2. Запустить скрипт для `run_tests.sh` из корневой директории проекта:
-```sh
+[![Checks](https://github.com/Fedodor/django_testing/actions/workflows/checks.yml/badge.svg)](https://github.com/Fedodor/django_testing/actions/workflows/checks.yml)
+
+В двух учебных приложениях проверяю маршруты, содержимое страниц и права пользователей разными средствами.
+
+| Приложение | Инструменты | Что проверить |
+| --- | --- | --- |
+| [YaNews](ya_news/news/pytest_tests) | pytest, pytest-django | Сортировка новостей и комментариев, публикация и редактирование |
+| [YaNote](ya_note/notes/tests) | Django TestCase, unittest | Доступ автора к заметкам, валидация форм и перенаправления |
+
+## Запуск всех проверок
+
+Нужны Python 3.10 и Bash. Скрипт последовательно запускает flake8, проверку структуры и оба набора тестов.
+
+```bash
+git clone https://github.com/Fedodor/django_testing.git
+cd django_testing
+python3.10 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 bash run_tests.sh
 ```
 
-**Если все проверки успешно выполнились, проект можно отправлять на ревью.**
+## Отдельные наборы
+
+Из корня репозитория запусти нужную команду в активированном окружении.
+
+```bash
+(cd ya_news && python -m pytest)
+(cd ya_note && python manage.py test notes)
+```
+
+[Исходное задание](ASSIGNMENT.md) · [YaNews отдельно](https://github.com/Fedodor/ya_news) · [YaNote отдельно](https://github.com/Fedodor/ya_note)
