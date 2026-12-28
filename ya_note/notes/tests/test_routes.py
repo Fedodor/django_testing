@@ -1,5 +1,8 @@
 from http import HTTPStatus
 
+from django.contrib.auth import SESSION_KEY
+from django.test import Client
+
 from .constants_and_parent_test_class import (
     ParentTestClass, EDIT_URL, DELETE_URL, DETAIL_URL,
     URL_ADD_NOTE, URL_HOME_PAGE, URL_NOTES_LIST, URL_SUCCESS,
@@ -24,7 +27,7 @@ class TestPagesAvaibility(ParentTestClass):
             [DETAIL_URL, self.auth_reader, HTTPStatus.NOT_FOUND],
             [URL_HOME_PAGE, self.anonymous, HTTPStatus.OK],
             [URL_USER_LOGIN, self.anonymous, HTTPStatus.OK],
-            [URL_USER_LOGOUT, self.anonymous, HTTPStatus.OK],
+            [URL_USER_LOGOUT, self.anonymous, HTTPStatus.METHOD_NOT_ALLOWED],
             [URL_USER_SIGNUP, self.anonymous, HTTPStatus.OK]
         ]
         for url, client, expected_status in cases:
@@ -34,6 +37,20 @@ class TestPagesAvaibility(ParentTestClass):
                 self.assertEqual(
                     client.get(url).status_code, expected_status
                 )
+
+    def test_logout_requires_csrf_protected_post(self):
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.author)
+        client.get(URL_HOME_PAGE)
+        response = client.post(URL_USER_LOGOUT)
+        self.assertEqual(response.status_code, HTTPStatus.FORBIDDEN)
+        self.assertIn(SESSION_KEY, client.session)
+        response = client.post(
+            URL_USER_LOGOUT,
+            {'csrfmiddlewaretoken': client.cookies['csrftoken'].value},
+        )
+        self.assertEqual(response.status_code, HTTPStatus.OK)
+        self.assertNotIn(SESSION_KEY, client.session)
 
     def test_redirect_for_anonymous_client(self):
         url_redirects = {
